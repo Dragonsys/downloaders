@@ -1,0 +1,89 @@
+# Checks every push to main, every pull request and manual runs: syntax of all scripts, static analysis
+# (ShellCheck, PSScriptAnalyzer) and a SonarQube Cloud scan. See README.md#continuous-integration.
+#
+# The static analysis fails the run on errors only; warnings are listed in the log (the scripts predate CI).
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax:
+    name: Syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Bash syntax
+        run: git ls-files -z '*.sh' | xargs -0 -r -n1 bash -n
+      - name: JavaScript syntax (browser scripts)
+        run: git ls-files -z '*.js' | xargs -0 -r -n1 node --check
+      - name: PowerShell syntax
+        shell: pwsh
+        run: |
+          $bad = 0
+          foreach ($f in git ls-files '*.ps1') {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$errors)
+            foreach ($e in $errors) { "::error file=$f,line=$($e.Extent.StartLineNumber)::$($e.Message)"; $bad++ }
+          }
+          if ($bad) { exit 1 }
+      - name: PowerShell files are ASCII
+        run: |
+          # Windows PowerShell 5.1 misreads UTF-8 without a BOM, so the .ps1 files must stay ASCII-only
+          if git ls-files -z '*.ps1' | xargs -0 -r grep -nP '[^\x00-\x7F]'; then
+            echo '::error::non-ASCII characters in a .ps1 file (see above)'; exit 1
+          fi
+
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Errors (fail the run)
+        run: git ls-files -z '*.sh' | xargs -0 -r shellcheck --severity=error --format=gcc
+      - name: Warnings (listed only)
+        run: git ls-files -z '*.sh' | xargs -0 -r shellcheck --severity=warning --format=gcc || true
+
+  psscriptanalyzer:
+    name: PSScriptAnalyzer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Analyse
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          $all = @(git ls-files '*.ps1' | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Severity Error, Warning })
+          foreach ($r in $all) {
+            $level = if ($r.Severity -eq 'Error') { 'error' } else { 'warning' }
+            "::${level} file=$($r.ScriptPath -replace [regex]::Escape("$PWD/"), ''),line=$($r.Line)::$($r.RuleName): $($r.Message)"
+          }
+          if (@($all | Where-Object Severity -eq 'Error').Count) { exit 1 }
+
+  sonar:
+    name: SonarQube Cloud
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        if: env.SONAR_TOKEN != ''
+        with:
+          fetch-depth: 0   # full history for blame and new-code detection
+      - name: Scan
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v8
+      - name: No token yet
+        if: env.SONAR_TOKEN == ''
+        run: echo '::notice::SONAR_TOKEN is not set, so the SonarQube Cloud scan was skipped (README.md#continuous-integration)'
