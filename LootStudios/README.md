@@ -183,9 +183,13 @@ ShadowCourt/
 │   │       │   ├── supported/
 │   │       │   └── unsupported/
 │   │       ├── 75mm/                   from All_ShadowCourt_75mm.zip
-│   │       │   └── lychee/  supported/  unsupported/
+│   │       │   ├── lychee/
+│   │       │   ├── supported/
+│   │       │   └── unsupported/
 │   │       └── bust/                   from All_ShadowCourt_Bust.zip
-│   │           └── lychee/  supported/  unsupported/
+│   │           ├── lychee/
+│   │           ├── supported/
+│   │           └── unsupported/
 │   └── DeathGiant-FDM/                 from ShadowCourt_All_FDM.zip
 │       ├── images/
 │       └── files/

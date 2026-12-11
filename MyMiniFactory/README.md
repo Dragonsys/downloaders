@@ -15,7 +15,7 @@ MyMiniFactory blocks file downloads from scripts (Cloudflare bot check), so the 
 | 5 | `windows/5_mmf_correct_filenames.ps1` | Windows |
 | 6 | `windows/6_mmf_move_downloads.ps1` | Windows |
 | 7 | `linux/3_mmf_check_and_download.sh` again (check) | Same as step 2 (needs `jq`) |
-| 99 | `windows/99_mmf_extract_all_zips.ps1` *(optional: extract the archives)* | Windows |
+| 99 | `windows/99_mmf_extract_all_zips.ps1` *(optional: extract the archives, optionally via a local folder and deleting them afterwards)* | Windows |
 | 99 | `windows/99_mmf_rename_folders_from_json.ps1` *(optional: rename the folders and sort them by designer, always last)* | Windows |
 | 99 | `browser/99_mmf_private_models.js` *(optional: only for private models, see step 2)* | Browser Console |
 | 99 | `windows/99_mmf_move_images.ps1` *(optional: sorts the `.JPG` images you downloaded with the browser, see step 3)* | Windows |
@@ -209,7 +209,19 @@ Note: if a filename contained a character Windows doesn't allow (`: ? *` etc.), 
 pwsh -ExecutionPolicy Bypass -File .\99_mmf_extract_all_zips.ps1
 ```
 
-Each archive is extracted into its own `<name>_extracted` folder next to it; already-extracted ones are skipped on later runs. With 7-Zip installed it also handles `.rar`/`.7z`. Failures are listed in `failed_archives.txt`. **Keep the archives** - step 3 looks for them.
+Each archive is extracted into its own `<name>_extracted` folder next to it; already-extracted ones are skipped on later runs. With 7-Zip installed it also handles `.rar`/`.7z`, including multi-part rars (`Model.part1.rar`, `Model.part01.rar` ... - extracted once, from the first part, into `Model_extracted`). Failures are listed in `failed_archives.txt`.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `$BASE_PATH` | empty (`models` next to the script) | The folder searched for archives (all subfolders, also designer folders) |
+| `$EXTRACT_IN_PLACE` | `$false` | `$true` = extract straight into the model folder (same-name files are **overwritten**, and archives are extracted again on every run unless they're deleted) |
+| `$DELETE_AFTER_EXTRACT` | `$false` | `$true` = delete the archive (all parts of a multi-part rar) after it was extracted without errors |
+| `$LOCAL_STAGING` | `$false` | `$true` = copy each archive to a local folder, extract it there and move the files to the destination with robocopy - usually much faster when the models are on a NAS |
+| `$LOCAL_STAGING_PATH` | `%TEMP%\mmf_extract_staging` | The local folder for that; needs room for the biggest archive and its contents. Emptied after each archive |
+| `$ROBOCOPY_THREADS` | `16` | Robocopy threads for the move to the share (1-128) |
+| `$SEVEN_ZIP` | `C:\Program Files\7-Zip\7z.exe` | 7-Zip, if installed (needed for `.rar`/`.7z`, and faster for zips) |
+
+**Keep the archives unless you're done with step 3 for those models:** step 3 checks that each model's archives are there, so after `$DELETE_AFTER_EXTRACT` it reports deleted ones as missing (and lists them in `missing_downloads.txt` again). Step 3 only checks the models in `model_ids.txt` (`ONLY_MODEL_IDS=1`), so deleting the archives of models you've finished is fine; for models that should never be checked again, add them to `exclude_models.txt`.
 
 ### Optional, ALWAYS LAST - Rename the folders and sort them by designer (Windows)
 
