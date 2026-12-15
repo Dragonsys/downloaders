@@ -79,7 +79,7 @@
       catch (e) { if (attempt < 3) { await sleep(10000 * (attempt + 1)); continue; } throw new Error('network error'); }
       if (/\/login/.test(new URL(res.url).pathname)) throw new Error('LOGIN');
       if ((res.status === 429 || res.status >= 500) && attempt < 4) {
-        const ra = parseInt(res.headers.get('Retry-After'), 10);
+        const ra = Number.parseInt(res.headers.get('Retry-After'), 10);
         const w = Number.isFinite(ra) ? Math.max(ra, 5) : 30 * (attempt + 1);
         warn(`  server busy (HTTP ${res.status}) - waiting ${w}s`); await sleep(w * 1000); continue;
       }
