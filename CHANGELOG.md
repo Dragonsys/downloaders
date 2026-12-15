@@ -13,6 +13,7 @@ All notable changes to this project are listed here. The format follows Keep a C
 ### Changed
 
 - Bash scripts: cleared the ShellCheck warnings (unused variables, bare redirections, a declaration that could hide an exit code) (#18).
+- Windows scripts: renamed four internal functions to PowerShell's naming rules and documented two ignored errors; CI no longer warns about Write-Host, which the scripts use on purpose (#19).
 
 ### Fixed
 

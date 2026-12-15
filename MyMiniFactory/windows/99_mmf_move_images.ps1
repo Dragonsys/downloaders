@@ -202,7 +202,8 @@ if (-not $DRY_RUN) {
     foreach ($d in $dirs) {
         if (-not (Test-Path -LiteralPath $d.FullName)) { continue }
         if (@(Get-ChildItem -LiteralPath $d.FullName -Force).Count -eq 0) {
-            try { Remove-Item -LiteralPath $d.FullName -Force -ErrorAction Stop; $removedDirs++ } catch { }
+            # Cosmetic cleanup: a folder that is in use, read-only or no longer empty is simply left in place
+            try { Remove-Item -LiteralPath $d.FullName -Force -ErrorAction Stop; $removedDirs++ } catch { Write-Verbose "Left folder in place: $($d.FullName)" }
         }
     }
 }
