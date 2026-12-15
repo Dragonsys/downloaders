@@ -184,7 +184,7 @@
       if (r.status === 401 || /log ?in/i.test(msg)) throw new Stop('MakerWorld says you are not logged in - log in and run again.');
       if (r.status === 418 || /not a robot/i.test(msg)) throw new RobotCheck(msg || 'MakerWorld wants to confirm that you are not a robot');
       if ((r.status === 429 || r.status >= 500) && attempt < 4) {
-        const wait = (parseInt(r.headers.get('Retry-After'), 10) || 30 * 2 ** attempt) * 1000;
+        const wait = (Number.parseInt(r.headers.get('Retry-After'), 10) || 30 * 2 ** attempt) * 1000;
         warn(`  HTTP ${r.status} - waiting ${Math.round(wait / 1000)}s`); await sleep(wait); continue;
       }
       const e = new Error(`HTTP ${r.status}${msg ? ': ' + msg : ''}`); e.status = r.status; throw e;

@@ -6,4 +6,4 @@ localStorage.removeItem('hiProducts');
 localStorage.removeItem('hiPosts');
 localStorage.removeItem('hiImages');
 localStorage.removeItem('hiCovers');
-'Collector data cleared.'
+console.log('Collector data cleared.');
