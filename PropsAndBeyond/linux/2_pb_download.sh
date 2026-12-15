@@ -329,7 +329,7 @@ declare -A ready=()   # "p:<pack>" / "s:<prop>" -> 1 when its files are in place
 
 mark_ready() { if [[ "$role" == "single" ]]; then ready["s:$prop"]=1; else ready["p:$pack"]=1; fi; }
 for k in "${zips[@]}"; do
-    IFS=$'\x1f' read -r kind role pack mm yyyy product prop name key url product_url <<< "${row[$k]}"
+    IFS=$'\x1f' read -r kind role pack mm yyyy product prop name key url _ <<< "${row[$k]}"
     pack_dirs "$pack" "$mm" "$yyyy"
     if [[ "$role" == "single" ]]; then PACK_DIR="$(safe_name "$SINGLES_FOLDER")"; [[ "$FOLDER_STRUCTURE" == "PROP" ]] && PROP_BASE="" || PROP_BASE="$PACK_DIR"; fi
     label="${product}${prop:+ - $prop}"
