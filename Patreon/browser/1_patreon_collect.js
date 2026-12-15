@@ -161,4 +161,10 @@
     `${locked ? `, ${locked} locked posts skipped` : ''}. Now run 2_patreon_export_list.js and download within 2 days.`;
   log(msg);
   return msg;
-})();
+})().catch(e => {
+  const msg = 'Stopped by an unexpected error: ' + ((e && e.message) || String(e));
+  console.error(msg, e);
+  const line = document.createElement('div');
+  line.textContent = msg; line.style.color = '#ff7b7b';
+  document.getElementById('__dl_status_panel')?.lastElementChild?.appendChild(line);
+});

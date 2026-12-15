@@ -15,6 +15,7 @@ All notable changes to this project are listed here. The format follows Keep a C
 - MyMiniFactory `99_mmf_extract_all_zips.ps1`: multi-part rars numbered `part01`/`part001` were skipped entirely; they are now extracted once, from the first part, into `<name>_extracted`.
 - MakerWorld browser downloader: file names in zips without the UTF-8 flag are decoded as CP437 instead of UTF-8, so accented names from older zip tools are no longer garbled (#4).
 - All bash downloaders: curl only follows redirects to HTTPS (`--proto =https --proto-redir =https`), so a redirect can't switch to plain HTTP and expose a cookie (#8).
+- Browser scripts: an unexpected error now shows in the status panel and the Console instead of only as "Uncaught (in promise)" (#3).
 
 ## 2.0.0
 

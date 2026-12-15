@@ -33,4 +33,6 @@
   const n = k => rows.filter(r => r.kind === k).length;
   return `Saved patreon_list.tsv (${n('file')} files, ${n('link')} links${n('attachment') ? `, ${n('attachment')} older attachments` : ''}) ` +
     'to your Downloads folder (also copied to the clipboard). Second account: rename it to patreon_list_2.tsv.';
-})()
+})().catch(e => {
+  console.error('Stopped by an unexpected error: ' + ((e && e.message) || String(e)), e);
+});
