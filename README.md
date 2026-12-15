@@ -93,8 +93,9 @@ sed -i 's/\r$//' *.sh
 
 ## Continuous integration
 
-Every push to `main` runs [`.github/workflows/check.yml`](.github/workflows/check.yml) on GitHub Actions:
+Every push to `main` and `dev`, and every pull request, runs [`.github/workflows/check.yml`](.github/workflows/check.yml) on GitHub Actions:
 
 - **Syntax:** `bash -n` for the shell scripts, `node --check` for the browser scripts, the PowerShell parser for the `.ps1` files, and a check that the `.ps1` files stay ASCII-only (Windows PowerShell 5.1 misreads UTF-8 without a BOM).
 - **Static analysis:** ShellCheck and PSScriptAnalyzer. Errors fail the run; warnings are listed in the log.
 - **SonarQube Cloud:** the scan uses the `SONAR_TOKEN` repository secret (project `Dragonsys_downloaders`, settings in [`sonar-project.properties`](sonar-project.properties)). Without the secret the step is skipped with a notice. Automatic Analysis is off in SonarQube Cloud, so the scan only runs here.
+- **Branches and versions:** work happens on `dev` (one branch and pull request per change); only releases go to `main`. The version is in [`VERSION`](VERSION), changes in [`CHANGELOG.md`](CHANGELOG.md).
