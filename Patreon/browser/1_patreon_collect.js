@@ -50,7 +50,7 @@
   };
   const log  = msg => { console.log(msg);  show(msg); };
   const warn = msg => { console.warn(msg); show(msg, '#f5c542'); };
-  const redact = u => String(u).replace(/\?.*$/, '?...');   // never show link tokens
+  const redact = u => { u = String(u); const i = u.indexOf('?'); return i < 0 ? u : u.slice(0, i) + '?...'; };   // never show link tokens
 
   // The list is kept in the browser's database (IndexedDB): Patreon's links are long, and
   // localStorage (about 5 MB, partly used by Patreon itself) fills up with large libraries.

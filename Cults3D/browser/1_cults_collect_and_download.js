@@ -57,6 +57,27 @@
   };
   const text = el => (el ? el.textContent : '').replace(/\s+/g, ' ').trim();
   const SIZE_RE = /^(.*\S)\s+([\d.,]+\s*(?:B|KB|MB|GB|TB))$/i;
+  // a size like "12.3 MB" at the very end of a text ('' if none); scans from the end, so no backtracking
+  const sizeAtEnd = t => {
+    const u = /[KMGT]?B$/i.exec(t);
+    if (!u) return '';
+    let i = u.index;
+    while (i > 0 && /\s/.test(t[i - 1])) i--;
+    let j = i;
+    while (j > 0 && /[\d.,]/.test(t[j - 1])) j--;
+    return j < i ? t.slice(j) : '';
+  };
+  // the text after `lead` up to the whitespace in front of the first `stop` ('' if there is none)
+  const between = (t, lead, stop) => {
+    const l = lead.exec(t);
+    if (!l) return '';
+    const start = l.index + l[0].length;
+    const s = stop.exec(t.slice(start + 1));
+    if (!s) return '';
+    let e = start + 1 + s.index;
+    while (e > start + 1 && /\s/.test(t[e - 1])) e--;
+    return t.slice(start, e);
+  };
 
   // ---- 1. all orders ----
   const orders = [];
@@ -100,8 +121,8 @@
         const m = last.match(SIZE_RE);
         const a = row.querySelector('a[href*="/downloads/"]');
         if (a && /download all/i.test(text(a))) {
-          const s = text(row).match(/([\d.,]+\s*(?:B|KB|MB|GB|TB))$/i);
-          downloads.unshift({ kind: 'all', href: new URL(a.getAttribute('href'), location.origin).href, size: s ? s[1] : '' }); continue;
+          const s = sizeAtEnd(text(row));
+          downloads.unshift({ kind: 'all', href: new URL(a.getAttribute('href'), location.origin).href, size: s }); continue;
         }
         if (!m) continue;
         files.push({ name: m[1], size: m[2] });
@@ -109,8 +130,8 @@
       }
       models.push({ key: `${o}-${creation}`, order: o, creation, title: text(titleA) || `Order ${o}`,
         url: titleA ? new URL(titleA.getAttribute('href').split('?')[0], location.origin).href : '',
-        creator: (t.match(/design sold by\s+(.+?)\s+(?:Unfollow|Follow|Contact|Download|License)/i) || [])[1] || '',
-        license: (t.match(/License:\s*(.+?)\s+(?:design sold by|Download)/i) || [])[1] || '',
+        creator: between(t, /design sold by\s+/i, /\s(?:Unfollow|Follow|Contact|Download|License)/i),
+        license: between(t, /License:\s*/i, /\s(?:design sold by|Download)/i),
         files, downloads: downloads.some(x => x.kind === 'all') ? downloads.filter(x => x.kind === 'all') : downloads });
     }
     if ((n + 1) % 10 === 0) log(`  read ${n + 1}/${orders.length} orders`);
