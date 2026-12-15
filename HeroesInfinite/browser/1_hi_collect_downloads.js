@@ -67,7 +67,8 @@
     } catch (e) { throw new Error('Browser storage is full - export the list now (2_hi_export_list.js); the library is too large for browser storage.'); }
   };
   const clean = s => String(s || '').trim().replace(/\s+/g, ' ');
-  const path = href => { try { const u = new URL(href, location.origin); return u.origin === location.origin ? u.pathname.replace(/\/+$/, '') : null; } catch (e) { return null; } };
+  const stripSlashes = s => { let e = s.length; while (e > 0 && s[e - 1] === '/') e--; return s.slice(0, e); };
+  const path = href => { try { const u = new URL(href, location.origin); return u.origin === location.origin ? stripSlashes(u.pathname) : null; } catch (e) { return null; } };
 
   let requests = 0, failStreak = 0;
   const get = async rel => {

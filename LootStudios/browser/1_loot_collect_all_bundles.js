@@ -164,7 +164,7 @@
       .filter(a => isUrl(a.href) && !/\.(png|jpe?g|webp|gif|mp4)(\?|$)/i.test(a.href))
       .map(a => {
         const id = (a.closest('[id^="download"]') || {}).id || '';
-        const name = id.replace(/^download/, '').replace(/-.*$/, '') || a.textContent.trim().replace(/\s+/g, ' ').replace(/download$/i, '').trim();
+        const name = id.replace(/^download/, '').split('-')[0] || a.textContent.trim().replace(/\s+/g, ' ').replace(/download$/i, '').trim();
         return { name, href: a.href };
       });
     const timer = setInterval(() => {

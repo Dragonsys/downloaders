@@ -93,17 +93,20 @@
   log(`Saving into: ${root.name}`);
 
   // ---- files and folders in the chosen folder ----
+  // whitespace and dots removed from both ends / from the end only (loops from the ends, so no backtracking)
+  const trimDots = s => { let a = 0, e = s.length; while (a < e && /[\s.]/.test(s[a])) a++; while (e > a && /[\s.]/.test(s[e - 1])) e--; return s.slice(a, e); };
+  const trimDotsEnd = s => { let e = s.length; while (e > 0 && /[\s.]/.test(s[e - 1])) e--; return s.slice(0, e); };
   // Titles can contain invisible characters (e.g. U+200D zero-width joiner at the start of
   // "Voronoi Phoenix - Rise from the ashes!"), which the browser refuses in file names.
   const safeName = (s, max = 100) => {
-    s = String(s || '').normalize('NFC')
+    s = trimDots(String(s || '').normalize('NFC')
       .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\u{FE0E}\u{FE0F}]/gu, '')   // control, zero-width, bidi marks
-      .replace(/[<>:"/\\|?*]/g, '_').replace(/\s+/g, ' ').replace(/^[\s.]+|[\s.]+$/g, '');
-    if (s.length > max) s = s.slice(0, max).replace(/[\s.]+$/, '');
+      .replace(/[<>:"/\\|?*]/g, '_').replace(/\s+/g, ' '));
+    if (s.length > max) s = trimDotsEnd(s.slice(0, max));
     return s;
   };
   // if the browser still refuses a name ("Name is not allowed"), use a plainer one
-  const plainName = n => n.replace(/[^\p{L}\p{N} _.,()'&+#@!\[\]-]/gu, '_').replace(/^[\s.]+|[\s.]+$/g, '') || '_';
+  const plainName = n => trimDots(n.replace(/[^\p{L}\p{N} _.,()'&+#@!\[\]-]/gu, '_')) || '_';
   const getDir = async (d, part, create) => {
     try { return await d.getDirectoryHandle(part, { create }); }
     catch (e) { if (e.name !== 'TypeError' || plainName(part) === part) throw e; return d.getDirectoryHandle(plainName(part), { create }); }

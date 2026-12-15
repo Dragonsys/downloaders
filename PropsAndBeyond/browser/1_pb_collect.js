@@ -74,8 +74,10 @@
   const coveringPack = p => packOfKey.get(p.files[0]?.key) || packOfFolder.get(p.files[0]?.key.split('/')[0]) || null;
   const months = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   const packName = p => {   // "January 2023 Prop Drop – Viking Saga" -> month 01, year 2023, name "Viking Saga"
-    const m = p.title.match(/^(\w+)\s+(\d{4})\s+Prop Drop\s*[–-]\s*(.+)$/i);
-    if (m && months.includes(m[1].toLowerCase())) return { mm: String(months.indexOf(m[1].toLowerCase()) + 1).padStart(2, '0'), yyyy: m[2], name: m[3].trim() };
+    const m = p.title.match(/^(\w+)\s+(\d{4})\s+Prop Drop\s*[–-]/i);
+    const rest = m ? p.title.slice(m[0].length) : '';
+    const lastLine = rest.split(/[\n\r\u2028\u2029]/).pop();   // the name must be on the last line, only whitespace before it
+    if (m && lastLine && !rest.slice(0, rest.length - lastLine.length).trim() && months.includes(m[1].toLowerCase())) return { mm: String(months.indexOf(m[1].toLowerCase()) + 1).padStart(2, '0'), yyyy: m[2], name: rest.trim() };
     return { mm: '', yyyy: '', name: p.files[0].key.split('/').pop().replace(/\.zip$/i, '') };   // e.g. "Welcome-Pack"
   };
   const propOf = f => f.key.split('/').pop().replace(/\.zip$/i, '');
