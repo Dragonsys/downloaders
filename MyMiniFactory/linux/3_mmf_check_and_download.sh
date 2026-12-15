@@ -208,11 +208,11 @@ if [[ $IMAGES_ONLY -eq 1 ]]; then
     IMAGES=1; DOWNLOAD_MISSING=0
     printf "Mode:                  ${YELLOW}images only${NC} (files are not checked; missing_downloads.txt and the reports are left alone)\n\n"
 else
-    > "$OUTPUT_FILE"
+    : > "$OUTPUT_FILE"
 fi
-> "$TEMP_FILE"
-> "$HTML_TEMP"
-[[ $DOWNLOAD_MISSING -eq 1 ]] && > "$FAILED_FILE"
+: > "$TEMP_FILE"
+: > "$HTML_TEMP"
+[[ $DOWNLOAD_MISSING -eq 1 ]] && : > "$FAILED_FILE"
 
 total_expected=0
 total_missing=0
@@ -508,7 +508,7 @@ for json_file in "${json_files[@]}"; do
     model_dir="${DOWNLOAD_DIR}/model_${model_id}"
     # Renamed by 99_mmf_rename_folders_from_json.ps1 ("<id>_<name>")? Use that folder.
     # In IMAGES_ONLY mode also look in models/ next to this script (models not moved to DOWNLOAD_DIR yet).
-    found_dir=""; folder_note=""
+    found_dir=""
     search_dirs=("$DOWNLOAD_DIR")
     [[ $IMAGES_ONLY -eq 1 && "$DEFAULT_MODELS_DIR" != "$DOWNLOAD_DIR" && -d "$DEFAULT_MODELS_DIR" ]] && search_dirs+=("$DEFAULT_MODELS_DIR")
     for base in "${search_dirs[@]}"; do
