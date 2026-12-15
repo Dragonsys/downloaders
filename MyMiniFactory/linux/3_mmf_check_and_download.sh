@@ -246,7 +246,7 @@ download_file() {
 
     while :; do
         hdr=$(mktemp); errf=$(mktemp)
-        result=$(curl --silent --show-error --location --connect-timeout 30 \
+        result=$(curl --silent --show-error --location --proto =https --proto-redir =https --connect-timeout 30 \
             -H "User-Agent: $USER_AGENT" \
             -H "Accept: */*" \
             -H "Accept-Language: en-US,en;q=0.5" \
@@ -314,7 +314,7 @@ cookie_works() {
     [[ -n "${COOKIE_CHECK[$id]}" ]] && return "${COOKIE_CHECK[$id]}"
     sleep "$DELAY_SECONDS"
     out=$(mktemp)
-    code=$(curl --silent --location --compressed --connect-timeout 30 \
+    code=$(curl --silent --location --proto =https --proto-redir =https --compressed --connect-timeout 30 \
         -H "User-Agent: $USER_AGENT" \
         -H "Accept: application/json" \
         -H "Accept-Language: en-US,en;q=0.5" \
@@ -340,7 +340,7 @@ fetch_image() {
     mkdir -p "$(dirname "$dest")" || { LAST_ERROR="cannot create folder"; return 1; }
     while :; do
         hdr=$(mktemp)
-        result=$(curl --silent --location --connect-timeout 30 --max-time 300 \
+        result=$(curl --silent --location --proto =https --proto-redir =https --connect-timeout 30 --max-time 300 \
             -H "User-Agent: $IMAGE_USER_AGENT" -H "Accept: image/*,*/*" \
             -D "$hdr" -o "$tmp" -w '%{http_code}' "$url")
         rc=$?; code="$result"

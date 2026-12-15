@@ -13,6 +13,7 @@ All notable changes to this project are listed here. The format follows Keep a C
 ### Fixed
 
 - MyMiniFactory `99_mmf_extract_all_zips.ps1`: multi-part rars numbered `part01`/`part001` were skipped entirely; they are now extracted once, from the first part, into `<name>_extracted`.
+- All bash downloaders: curl only follows redirects to HTTPS (`--proto =https --proto-redir =https`), so a redirect can't switch to plain HTTP and expose a cookie (#8).
 
 ## 2.0.0
 

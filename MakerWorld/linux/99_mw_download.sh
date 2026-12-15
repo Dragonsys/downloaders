@@ -169,7 +169,7 @@ fetch_file() {
     local url="$1" dest="$2" tmp="${2}.part" result rc code ctype attempt=0 wait
     mkdir -p "$(dirname "$dest")" || { LAST_ERROR="cannot create folder"; return 1; }
     while :; do
-        result=$(curl --silent --show-error --location --connect-timeout 30 \
+        result=$(curl --silent --show-error --location --proto =https --proto-redir =https --connect-timeout 30 \
             --speed-limit 1024 --speed-time "$STALL_SECONDS" -H "User-Agent: $USER_AGENT" \
             -o "$tmp" -w '%{http_code} %{content_type}' "$url" 2>/dev/null); rc=$?
         code="${result%% *}"; ctype="${result#* }"
