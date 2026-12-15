@@ -1,4 +1,4 @@
-# Checks every push to main, every pull request and manual runs: syntax of all scripts, static analysis
+# Checks every push to main and dev, every pull request and manual runs: syntax of all scripts, static analysis
 # (ShellCheck, PSScriptAnalyzer) and a SonarQube Cloud scan. See README.md#continuous-integration.
 #
 # The static analysis fails the run on errors only; warnings are listed in the log (the scripts predate CI).
@@ -6,7 +6,7 @@ name: Check
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
   workflow_dispatch:
 

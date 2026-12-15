@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this project are listed here. The format follows Keep a Changelog, and versions follow Semantic Versioning; the current version is in `VERSION`.
+
+## [Unreleased] - 2.1.0
+
+### Added
+
+- GitHub Actions checks (syntax for bash, JavaScript and PowerShell; ShellCheck; PSScriptAnalyzer) and SonarQube Cloud analysis (#1).
+- A `dev` branch with pull requests, `VERSION` and this changelog (#9).
+- MyMiniFactory `99_mmf_extract_all_zips.ps1`: `$LOCAL_STAGING` (extract on a local disk, move with robocopy) and `$DELETE_AFTER_EXTRACT`.
+
+### Fixed
+
+- MyMiniFactory `99_mmf_extract_all_zips.ps1`: multi-part rars numbered `part01`/`part001` were skipped entirely; they are now extracted once, from the first part, into `<name>_extracted`.
+
+## 2.0.0
+
+Earlier versions: see the git history.
