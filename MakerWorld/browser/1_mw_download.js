@@ -65,10 +65,12 @@
     body.appendChild(line); while (body.childElementCount > 400) body.firstChild.remove();
     panel.scrollTop = panel.scrollHeight;
   };
-  const log  = msg => { console.log(msg); show(msg); };
-  const ok   = msg => { console.log(msg); show(msg, '#7ad37a'); };
-  const warn = msg => { console.warn(msg); show(msg, '#f5c542'); };
-  const bad  = msg => { console.warn(msg); show(msg, '#ff7b7b'); };
+  // Page data (model titles, error texts) ends up in the Console: drop line breaks and other control characters so it cannot forge extra log lines.
+  const clean = msg => String(msg).replace(/[\r\n]+/g, ' ').replace(/\p{Cc}+/gu, ' ');
+  const log  = msg => { console.log(clean(msg)); show(msg); };
+  const ok   = msg => { console.log(clean(msg)); show(msg, '#7ad37a'); };
+  const warn = msg => { console.warn(clean(msg)); show(msg, '#f5c542'); };
+  const bad  = msg => { console.warn(clean(msg)); show(msg, '#ff7b7b'); };
   let stopRequested = false;
   stopBtn.onclick = () => { stopRequested = true; warn('Stopping after the current file ...'); };
 
