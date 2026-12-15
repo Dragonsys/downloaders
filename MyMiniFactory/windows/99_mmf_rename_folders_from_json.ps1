@@ -320,7 +320,8 @@ $removedDirs = 0
 foreach ($dir in $leftDirs.Keys) {
     if ($dir -ieq $FOLDERS_PATH -or -not (Test-Path -LiteralPath $dir)) { continue }
     if (@(Get-ChildItem -LiteralPath $dir -Force).Count -eq 0) {
-        try { Remove-Item -LiteralPath $dir -Force -ErrorAction Stop; $removedDirs++ } catch {}
+        # Cosmetic cleanup: a folder that is in use, read-only or no longer empty is simply left in place
+        try { Remove-Item -LiteralPath $dir -Force -ErrorAction Stop; $removedDirs++ } catch { Write-Verbose "Left folder in place: $dir" }
     }
 }
 
