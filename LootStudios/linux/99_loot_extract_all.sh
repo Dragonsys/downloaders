@@ -427,8 +427,8 @@ extract() {
 # extract_inner DIR - extract zips found inside DIR into a folder of the same name, repeatedly
 # (zips in zips in zips); a zip that fails stays as it is
 extract_inner() {
-    local d="$1" z round
-    for round in 1 2 3; do
+    local d="$1" z
+    for _ in 1 2 3; do
         local found=0
         while IFS= read -r -d '' z; do
             [[ -e "${z%.*}" && ! -d "${z%.*}" ]] && continue
@@ -601,7 +601,7 @@ model_index() {
 # -> <Model>-FDM if there is one, "Aedan, Valiant Shield &#8211; Bust - ..." -> the model's
 # folder, "AwynArcaneInvestigator.png" (from a zip) -> AwynArcaneInvestigator
 picture_model() {
-    local s="${1##*/}" g="$2" mat="" k c cands cand gk
+    local s="${1##*/}" g="$2" mat="" k c cm cands cand gk
     PM=""
     s="${s%.*}"
     while [[ "$s" =~ ^(.*)\&#[0-9]+\;(.*)$ ]]; do s="${BASH_REMATCH[1]} ${BASH_REMATCH[2]}"; done
@@ -617,7 +617,7 @@ picture_model() {
         if [[ "${MODEL_AT[$c]}" != *"|"* ]]; then PM="${MODEL_AT[$c]}"; return; fi
         # the same name in several groups: the one in the picture's group
         IFS='|' read -r -a cand <<< "${MODEL_AT[$c]}"
-        for c in "${cand[@]}"; do group_key "${c%%/*}"; [[ "$GKEY" == "$gk" ]] && { PM="$c"; return; }; done
+        for cm in "${cand[@]}"; do group_key "${cm%%/*}"; [[ "$GKEY" == "$gk" ]] && { PM="$cm"; return; }; done
         return
     done
 }

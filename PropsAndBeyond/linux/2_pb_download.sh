@@ -259,7 +259,8 @@ extract_sort() {
         sort_prop "$tmp/.pb_top" "$PB_DIR/$PACK_DIR"
     fi
     if (( MERGE_CONFLICTS )); then
-        local keep="$PB_DIR/$PACK_DIR/.pb_conflicts_$(date +%Y%m%d%H%M%S)"
+        local keep
+        keep="$PB_DIR/$PACK_DIR/.pb_conflicts_$(date +%Y%m%d%H%M%S)"
         mkdir -p "$keep" && merge_into "$tmp" "$keep"
         LAST_ERROR="$MERGE_CONFLICTS file(s) were already there with other contents - kept in ${keep#"$PB_DIR"/}"
         rm -rf "$tmp"; return 1
@@ -388,7 +389,7 @@ rmdir "$PB_DIR/.pb_downloads" 2>/dev/null
 if (( IMAGES )) && [[ $MARK_ALL_DOWNLOADED -eq 0 ]]; then
     firstpic=1
     for k in "${pics[@]}"; do
-        IFS=$'\x1f' read -r kind role pack mm yyyy product prop name key url product_url <<< "${row[$k]}"
+        IFS=$'\x1f' read -r kind role pack mm yyyy product prop name key url _ <<< "${row[$k]}"
         [[ -n "${ledger[$key|$pack]}" ]] && continue
         if [[ "$role" == "single" ]]; then [[ -n "${ready["s:$prop"]}" ]] || continue
         else [[ -n "${ready["p:$pack"]}" ]] || continue; fi

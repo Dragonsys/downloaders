@@ -10,6 +10,10 @@ All notable changes to this project are listed here. The format follows Keep a C
 - A `dev` branch with pull requests, `VERSION` and this changelog (#9).
 - MyMiniFactory `99_mmf_extract_all_zips.ps1`: `$LOCAL_STAGING` (extract on a local disk, move with robocopy) and `$DELETE_AFTER_EXTRACT`.
 
+### Changed
+
+- Bash scripts: cleared the ShellCheck warnings (unused variables, bare redirections, a declaration that could hide an exit code) (#18).
+
 ### Fixed
 
 - MyMiniFactory `99_mmf_extract_all_zips.ps1`: multi-part rars numbered `part01`/`part001` were skipped entirely; they are now extracted once, from the first part, into `<name>_extracted`.
