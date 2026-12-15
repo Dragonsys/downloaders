@@ -179,4 +179,10 @@
     '. When the browser has finished downloading, run 2_cults_sort_downloads.ps1.';
   log(msg);
   return msg;
-})();
+})().catch(e => {
+  const msg = 'Stopped by an unexpected error: ' + ((e && e.message) || String(e));
+  console.error(msg, e);
+  const line = document.createElement('div');
+  line.textContent = msg; line.style.color = '#ff7b7b';
+  document.getElementById('__dl_status_panel')?.lastElementChild?.appendChild(line);
+});

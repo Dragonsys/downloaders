@@ -300,4 +300,10 @@
   ].filter(Boolean).join('\n');
   log('DONE\n' + summary); show('Finished - you can close this panel.', '#7ddc7d');
   return summary;
-})()
+})().catch(e => {
+  const msg = 'Stopped by an unexpected error: ' + ((e && e.message) || String(e));
+  console.error(msg, e);
+  const line = document.createElement('div');
+  line.textContent = msg; line.style.color = '#ff7b7b';
+  document.getElementById('__dl_status_panel')?.lastElementChild?.appendChild(line);
+});
