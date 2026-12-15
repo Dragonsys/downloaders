@@ -75,7 +75,7 @@
       if (r.ok) return r.json();
       if (r.status === 401 || r.status === 403) throw new Error(`Patreon refused the request (HTTP ${r.status}) - are you logged in?`);
       if ((r.status === 429 || r.status >= 500) && attempt < 4) {
-        const wait = (parseInt(r.headers.get('Retry-After'), 10) || 30 * 2 ** attempt) * 1000;
+        const wait = (Number.parseInt(r.headers.get('Retry-After'), 10) || 30 * 2 ** attempt) * 1000;
         warn(`HTTP ${r.status} - waiting ${Math.round(wait / 1000)}s before trying again`);
         await sleep(wait); continue;
       }
