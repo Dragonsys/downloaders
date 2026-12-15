@@ -3,4 +3,4 @@
 // gear icon at the top right of the Console, tick "Hide network" and "Selected context only".
 localStorage.removeItem('patreonRows');
 indexedDB.deleteDatabase('patreonCollector');
-'Collector data cleared.'
+console.log('Collector data cleared.');
