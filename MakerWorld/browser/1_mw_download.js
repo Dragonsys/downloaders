@@ -222,6 +222,13 @@
   };
 
   // ---- a small zip reader (stored and deflated entries; the browser does the inflating) ----
+  // Zip entries without the UTF-8 flag (bit 11) store names in IBM code page 437; TextDecoder has no such label.
+  const CP437_HIGH = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00a0';
+  const decodeCp437 = (bytes) => {
+    let s = '';
+    for (const b of bytes) s += b < 0x80 ? String.fromCharCode(b) : CP437_HIGH[b - 0x80];
+    return s;
+  };
   const unzip = async (blob) => {
     const buf = new Uint8Array(await blob.arrayBuffer());
     const dv = new DataView(buf.buffer);
@@ -238,7 +245,8 @@
       const csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true);
       const elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
       if (csize === 0xffffffff || off === 0xffffffff) throw new Error('zip64 archive');
-      const name = new TextDecoder(flags & 0x800 ? 'utf-8' : 'utf-8').decode(buf.subarray(p + 46, p + 46 + nlen));
+      const nameBytes = buf.subarray(p + 46, p + 46 + nlen);
+      const name = flags & 0x800 ? new TextDecoder('utf-8').decode(nameBytes) : decodeCp437(nameBytes);
       p += 46 + nlen + elen + clen;
       if (name.endsWith('/')) continue;
       const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
