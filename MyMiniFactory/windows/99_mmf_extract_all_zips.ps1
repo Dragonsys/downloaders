@@ -79,7 +79,7 @@ function Expand-ZipLiteral([string]$zipPath, [string]$dest) {
 
 # Returns every file belonging to an archive: just the file itself, or all
 # "name.partN.rar" volumes for a multi-part rar (given its first part).
-function Get-ArchiveParts([System.IO.FileInfo]$archive) {
+function Get-ArchivePart([System.IO.FileInfo]$archive) {
     if ($archive.Name -match '^(.*)\.part0*1\.rar$') {
         $prefix = [regex]::Escape($Matches[1])
         return @(Get-ChildItem -LiteralPath $archive.DirectoryName -File -Force |
@@ -164,7 +164,7 @@ foreach ($archive in $archives) {
         }
     }
 
-    $parts = Get-ArchiveParts $archive
+    $parts = Get-ArchivePart $archive
     Write-Host "$label - extracting..." -ForegroundColor Cyan
     $createdDest = $false
     $jobDir = $null
