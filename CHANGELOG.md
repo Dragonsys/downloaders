@@ -2,6 +2,8 @@
 
 All notable changes to this project are listed here. The format follows Keep a Changelog, and versions follow Semantic Versioning; the current version is in `VERSION`.
 
+## [Unreleased] - 2.1.1
+
 ## 2.1.0 - 2026-12-27
 
 ### Added
