@@ -208,11 +208,11 @@ if [[ $IMAGES_ONLY -eq 1 ]]; then
     IMAGES=1; DOWNLOAD_MISSING=0
     printf "Mode:                  ${YELLOW}images only${NC} (files are not checked; missing_downloads.txt and the reports are left alone)\n\n"
 else
-    > "$OUTPUT_FILE"
+    : > "$OUTPUT_FILE"
 fi
-> "$TEMP_FILE"
-> "$HTML_TEMP"
-[[ $DOWNLOAD_MISSING -eq 1 ]] && > "$FAILED_FILE"
+: > "$TEMP_FILE"
+: > "$HTML_TEMP"
+[[ $DOWNLOAD_MISSING -eq 1 ]] && : > "$FAILED_FILE"
 
 total_expected=0
 total_missing=0
@@ -246,7 +246,7 @@ download_file() {
 
     while :; do
         hdr=$(mktemp); errf=$(mktemp)
-        result=$(curl --silent --show-error --location --connect-timeout 30 \
+        result=$(curl --silent --show-error --location --proto =https --proto-redir =https --connect-timeout 30 \
             -H "User-Agent: $USER_AGENT" \
             -H "Accept: */*" \
             -H "Accept-Language: en-US,en;q=0.5" \
@@ -314,7 +314,7 @@ cookie_works() {
     [[ -n "${COOKIE_CHECK[$id]}" ]] && return "${COOKIE_CHECK[$id]}"
     sleep "$DELAY_SECONDS"
     out=$(mktemp)
-    code=$(curl --silent --location --compressed --connect-timeout 30 \
+    code=$(curl --silent --location --proto =https --proto-redir =https --compressed --connect-timeout 30 \
         -H "User-Agent: $USER_AGENT" \
         -H "Accept: application/json" \
         -H "Accept-Language: en-US,en;q=0.5" \
@@ -340,7 +340,7 @@ fetch_image() {
     mkdir -p "$(dirname "$dest")" || { LAST_ERROR="cannot create folder"; return 1; }
     while :; do
         hdr=$(mktemp)
-        result=$(curl --silent --location --connect-timeout 30 --max-time 300 \
+        result=$(curl --silent --location --proto =https --proto-redir =https --connect-timeout 30 --max-time 300 \
             -H "User-Agent: $IMAGE_USER_AGENT" -H "Accept: image/*,*/*" \
             -D "$hdr" -o "$tmp" -w '%{http_code}' "$url")
         rc=$?; code="$result"
@@ -508,7 +508,7 @@ for json_file in "${json_files[@]}"; do
     model_dir="${DOWNLOAD_DIR}/model_${model_id}"
     # Renamed by 99_mmf_rename_folders_from_json.ps1 ("<id>_<name>")? Use that folder.
     # In IMAGES_ONLY mode also look in models/ next to this script (models not moved to DOWNLOAD_DIR yet).
-    found_dir=""; folder_note=""
+    found_dir=""
     search_dirs=("$DOWNLOAD_DIR")
     [[ $IMAGES_ONLY -eq 1 && "$DEFAULT_MODELS_DIR" != "$DOWNLOAD_DIR" && -d "$DEFAULT_MODELS_DIR" ]] && search_dirs+=("$DEFAULT_MODELS_DIR")
     for base in "${search_dirs[@]}"; do

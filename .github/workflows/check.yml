@@ -1,4 +1,4 @@
-# Checks every push to main, every pull request and manual runs: syntax of all scripts, static analysis
+# Checks every push to main and dev, every pull request and manual runs: syntax of all scripts, static analysis
 # (ShellCheck, PSScriptAnalyzer) and a SonarQube Cloud scan. See README.md#continuous-integration.
 #
 # The static analysis fails the run on errors only; warnings are listed in the log (the scripts predate CI).
@@ -6,7 +6,7 @@ name: Check
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
   workflow_dispatch:
 
@@ -64,7 +64,9 @@ jobs:
         run: |
           Set-PSRepository PSGallery -InstallationPolicy Trusted
           Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
-          $all = @(git ls-files '*.ps1' | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Severity Error, Warning })
+          # The Windows scripts are run by hand and use Write-Host on purpose for coloured progress output;
+          # Write-Output would lose the colours and mix messages into the pipeline.
+          $all = @(git ls-files '*.ps1' | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Severity Error, Warning -ExcludeRule PSAvoidUsingWriteHost })
           foreach ($r in $all) {
             $level = if ($r.Severity -eq 'Error') { 'error' } else { 'warning' }
             "::${level} file=$($r.ScriptPath -replace [regex]::Escape("$PWD/"), ''),line=$($r.Line)::$($r.RuleName): $($r.Message)"

@@ -171,7 +171,7 @@ download_file() {
     mkdir -p "$(dirname "$dest")" || { LAST_ERROR="cannot create folder"; return 1; }
     while :; do
         hdr=$(mktemp); errf=$(mktemp)
-        result=$(curl --silent --show-error --location --connect-timeout 30 \
+        result=$(curl --silent --show-error --location --proto =https --proto-redir =https --connect-timeout 30 \
             --speed-limit 1024 --speed-time "$STALL_SECONDS" \
             -D "$hdr" -o "$tmp" -w '%{http_code} %{content_type}' "$url" 2>"$errf")
         rc=$?

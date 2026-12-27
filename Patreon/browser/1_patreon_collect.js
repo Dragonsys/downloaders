@@ -50,7 +50,7 @@
   };
   const log  = msg => { console.log(msg);  show(msg); };
   const warn = msg => { console.warn(msg); show(msg, '#f5c542'); };
-  const redact = u => String(u).replace(/\?.*$/, '?...');   // never show link tokens
+  const redact = u => { u = String(u); const i = u.indexOf('?'); return i < 0 ? u : u.slice(0, i) + '?...'; };   // never show link tokens
 
   // The list is kept in the browser's database (IndexedDB): Patreon's links are long, and
   // localStorage (about 5 MB, partly used by Patreon itself) fills up with large libraries.
@@ -75,7 +75,7 @@
       if (r.ok) return r.json();
       if (r.status === 401 || r.status === 403) throw new Error(`Patreon refused the request (HTTP ${r.status}) - are you logged in?`);
       if ((r.status === 429 || r.status >= 500) && attempt < 4) {
-        const wait = (parseInt(r.headers.get('Retry-After'), 10) || 30 * 2 ** attempt) * 1000;
+        const wait = (Number.parseInt(r.headers.get('Retry-After'), 10) || 30 * 2 ** attempt) * 1000;
         warn(`HTTP ${r.status} - waiting ${Math.round(wait / 1000)}s before trying again`);
         await sleep(wait); continue;
       }
@@ -161,4 +161,10 @@
     `${locked ? `, ${locked} locked posts skipped` : ''}. Now run 2_patreon_export_list.js and download within 2 days.`;
   log(msg);
   return msg;
-})();
+})().catch(e => {
+  const msg = 'Stopped by an unexpected error: ' + ((e && e.message) || String(e));
+  console.error(msg, e);
+  const line = document.createElement('div');
+  line.textContent = msg; line.style.color = '#ff7b7b';
+  document.getElementById('__dl_status_panel')?.lastElementChild?.appendChild(line);
+});

@@ -67,7 +67,8 @@
     } catch (e) { throw new Error('Browser storage is full - export the list now (2_hi_export_list.js); the library is too large for browser storage.'); }
   };
   const clean = s => String(s || '').trim().replace(/\s+/g, ' ');
-  const path = href => { try { const u = new URL(href, location.origin); return u.origin === location.origin ? u.pathname.replace(/\/+$/, '') : null; } catch (e) { return null; } };
+  const stripSlashes = s => { let e = s.length; while (e > 0 && s[e - 1] === '/') e--; return s.slice(0, e); };
+  const path = href => { try { const u = new URL(href, location.origin); return u.origin === location.origin ? stripSlashes(u.pathname) : null; } catch (e) { return null; } };
 
   let requests = 0, failStreak = 0;
   const get = async rel => {
@@ -78,7 +79,7 @@
       catch (e) { if (attempt < 3) { await sleep(10000 * (attempt + 1)); continue; } throw new Error('network error'); }
       if (/\/login/.test(new URL(res.url).pathname)) throw new Error('LOGIN');
       if ((res.status === 429 || res.status >= 500) && attempt < 4) {
-        const ra = parseInt(res.headers.get('Retry-After'), 10);
+        const ra = Number.parseInt(res.headers.get('Retry-After'), 10);
         const w = Number.isFinite(ra) ? Math.max(ra, 5) : 30 * (attempt + 1);
         warn(`  server busy (HTTP ${res.status}) - waiting ${w}s`); await sleep(w * 1000); continue;
       }
@@ -187,4 +188,10 @@
   ].filter(Boolean).join('\n');
   log('DONE\n' + summary); show('Finished - you can close this panel.', '#7ddc7d');
   return summary;
-})()
+})().catch(e => {
+  const msg = 'Stopped by an unexpected error: ' + ((e && e.message) || String(e));
+  console.error(msg, e);
+  const line = document.createElement('div');
+  line.textContent = msg; line.style.color = '#ff7b7b';
+  document.getElementById('__dl_status_panel')?.lastElementChild?.appendChild(line);
+});

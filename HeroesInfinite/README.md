@@ -3,7 +3,7 @@
 Collects every download link from your Heroes Infinite library (all library pages, every collection, every post), plus the pictures: each collection's **cover** and, for every post with downloads, its **pictures** (the main close-up and the pictures in the post text, e.g. `the-Butcher-of-Kings-FULL.jpg`). Posts without downloads (sale banners, announcements) are skipped.
 Heroes Infinite runs on **Kajabi**; download links look like `https://www.heroesinfinite.com/courses/downloads/{id}/{name}` and **do not expire**, so you can collect once and download whenever you like. The pictures are public files on Kajabi's image server; they don't need your cookie and don't expire either.
 
-Layout: `<collection>/<cover>.jpg`, `<collection>/<post>/<files>`, `<collection>/<post>/Images/<pictures>`.
+Default layout: `<collection>/<cover>.jpg`, `<collection>/<post>/<files>`, `<collection>/<post>/Images/<pictures>`.
 
 ## Files
 
@@ -19,13 +19,11 @@ Layout: `<collection>/<cover>.jpg`, `<collection>/<post>/<files>`, `<collection>
 ## Step 1 - Collect the download links (browser)
 
 1. Log in and open **https://www.heroesinfinite.com/library**.
-2. Press **F12** → **Console**. The first time only (Chrome remembers it):
-   - Type `allow pasting`, press Enter.
-   - Hide the Console "noise" - red errors and warnings from the site's own scripts that have nothing to do with ours: click the **gear icon** (⚙) at the top right of the Console panel, tick **Hide network** and **Selected context only**, and click the gear again. The dropdown at the top left of the Console must show **top**. Details: [Hide the Console "noise"](../README.md#hide-the-console-noise).
+2. Press **F12** → **Console**. The first time only (Chrome remembers it), hide the Console "noise" - red errors and warnings from the site's own scripts that have nothing to do with ours: click the **gear icon** (⚙) at the top right of the Console panel, tick **Hide network** and **Selected context only**, and click the gear again. The dropdown at the top left of the Console must show **top**. Details: [Hide the Console "noise"](../README.md#hide-the-console-noise).
 3. Open `browser/1_hi_collect_downloads.js` in Notepad.
    - **First time:** set `MAX_PRODUCTS = 1` for a short test.
    - Then set it back to `0` and run again for everything.
-4. Copy the whole file, paste into the Console, press **Enter**.
+4. Copy the whole file, paste into the Console, press **Enter**. The first time, Chrome may refuse to paste and show a warning. Only then, type `allow pasting`, press Enter, and paste again. (Don't type it beforehand: without the warning on screen, Chrome reports `Uncaught SyntaxError: Unexpected identifier 'pasting'`.)
 5. It prints the library pages, each collection with its number of posts, then each post with its number of downloads, and ends with **DONE**. The same progress appears in a **status panel at the bottom right of the page**, so you can close DevTools once it has started (the ✕ only closes the panel; the collector keeps running).
 
 Roughly 1-2 minutes per collection (1.5 s pause between pages). If it stops for any reason (logged out, connection), just run it again - it continues where it left off. Later runs only read new collections; set `RECHECK = true` to re-read everything. Posts you collected with an older version (before pictures were added) are read once more automatically to get their pictures. `IMAGES = false` in the collector skips pictures.
@@ -52,6 +50,8 @@ Columns: `collection`, `post`, `label`, `name`, `id`, `url`, `post_url`, `kind` 
 3. In that folder, create:
    - **`cookie.txt`** - from **heroesinfinite.com** (not MyMiniFactory): log in, open your library, F12 → **Network** → **Doc** → F5 → click the `library` request → **Headers** → **Request Headers** → right-click `cookie` → **Copy value**. Paste into the file, save, then `chmod 600 cookie.txt`.
    - **`user_agent.txt`** - run `navigator.userAgent` in the same browser's Console and paste the result.
+
+   Instead of the two files you can set the `HI_COOKIE` and `HI_USER_AGENT` environment variables.
 4. Check the **SETTINGS** at the top of `3_hi_download.sh`:
 
    | Setting | Default | Meaning |
@@ -160,7 +160,7 @@ You don't have to keep the downloaded files. Every finished file is recorded in 
 
 | Message | What to do |
 |---|---|
-| Collector: `Open your library page first` | Run it on heroesinfinite.com/library |
+| Collector: `Open your library page (heroesinfinite.com/library) first` | Run it on heroesinfinite.com/library |
 | Collector: `redirected to the login page` | Log in again and rerun - it continues where it stopped |
 | Collector: `Browser storage is full` | Export what you have (Step 2); the library is too large for browser storage |
 | Downloader: `List file not found` | Save the export as `hi_downloads.tsv` in your Heroes Infinite folder, next to the downloader |

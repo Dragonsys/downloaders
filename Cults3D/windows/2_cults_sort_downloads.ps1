@@ -72,7 +72,7 @@ Write-Host "$($models.Count) models in the list"
 Write-Host ""
 
 # ---------- helpers ----------
-function Safe-Name([string]$s, [int]$max = 100) {
+function ConvertTo-SafeName([string]$s, [int]$max = 100) {
     $s = ($s -replace '[\x00-\x1f]', '') -replace '[<>:"/\\|?*]', '_'
     $s = $s.Trim().TrimEnd('.', ' ').TrimStart('.', ' ')
     if ($s.Length -gt $max) { $s = $s.Substring(0, $max).TrimEnd('.', ' ') }
@@ -80,7 +80,7 @@ function Safe-Name([string]$s, [int]$max = 100) {
 }
 function Norm([string]$s) { return ($s.ToLowerInvariant() -replace '\s+', ' ').Trim() }
 # a download saved twice gets " (1)" etc. from the browser
-function Base-Name([string]$n) { return ($n -replace ' \(\d+\)(\.[^.]*)?$', '$1') }
+function Get-BaseName([string]$n) { return ($n -replace ' \(\d+\)(\.[^.]*)?$', '$1') }
 
 $ledger = @{}
 if (Test-Path -LiteralPath $LEDGER) {
@@ -110,7 +110,7 @@ Write-Host "$($downloads.Count) files in the Downloads folder"
 Write-Host ""
 
 # find the download(s) for a model: a zip containing all of the model's files, or the files themselves
-function Find-Downloads($m) {
+function Find-Download($m) {
     $names = @($m.files | ForEach-Object { Norm $_.name })
     $all = @($m.downloads | Where-Object { $_.kind -eq 'all' })
     if ($names.Count -eq 0) { return @() }
@@ -121,7 +121,7 @@ function Find-Downloads($m) {
         if ($hits.Count -gt 0) { return @($hits[0]) }
         # a model with one file: "Download all" can give that file itself
         if ($names.Count -eq 1) {
-            $h = @($downloads | Where-Object { -not $_.Used -and (Norm (Base-Name $_.File.Name)) -eq $names[0] } | Sort-Object { $_.File.LastWriteTime } -Descending)
+            $h = @($downloads | Where-Object { -not $_.Used -and (Norm (Get-BaseName $_.File.Name)) -eq $names[0] } | Sort-Object { $_.File.LastWriteTime } -Descending)
             if ($h.Count -gt 0) { return @($h[0]) }
         }
         return @()
@@ -129,7 +129,7 @@ function Find-Downloads($m) {
     # no "Download all": every file was downloaded on its own
     $got = @()
     foreach ($n in $names) {
-        $h = @($downloads | Where-Object { -not $_.Used -and (Norm (Base-Name $_.File.Name)) -eq $n } | Sort-Object { $_.File.LastWriteTime } -Descending)
+        $h = @($downloads | Where-Object { -not $_.Used -and (Norm (Get-BaseName $_.File.Name)) -eq $n } | Sort-Object { $_.File.LastWriteTime } -Descending)
         if ($h.Count -eq 0) { return @() }
         $got += $h[0]
     }
@@ -149,7 +149,7 @@ function Expand-Zip([string]$zipPath, [string]$dest) {
         }
         $kept = 0; $written = 0
         for ($i = 0; $i -lt $entries.Count; $i++) {
-            $rel = (@($parts[$i] | Select-Object -Skip $strip) | ForEach-Object { Safe-Name $_ 120 }) -join '\'
+            $rel = (@($parts[$i] | Select-Object -Skip $strip) | ForEach-Object { ConvertTo-SafeName $_ 120 }) -join '\'
             $out = Join-Path $dest $rel
             if (Test-Path -LiteralPath $out) { $kept++; continue }
             New-Item -ItemType Directory -Force -Path (Split-Path -LiteralPath $out) | Out-Null
@@ -167,11 +167,11 @@ foreach ($k in $ledger.Keys) { $owner[$ledger[$k]] = $k }
 
 foreach ($m in $models) {
     if ($ledger.ContainsKey($m.key)) { continue }
-    $rel = Safe-Name $m.title
-    if ($structure -eq 'CREATOR\MODEL') { $rel = (Safe-Name $(if ($m.creator) { $m.creator } else { 'Unknown creator' })) + '\' + $rel }
+    $rel = ConvertTo-SafeName $m.title
+    if ($structure -eq 'CREATOR\MODEL') { $rel = (ConvertTo-SafeName $(if ($m.creator) { $m.creator } else { 'Unknown creator' })) + '\' + $rel }
     if ($owner.ContainsKey($rel) -and $owner[$rel] -ne $m.key) { $rel = "$rel ($($m.creation))" }
     $dir = Join-Path $CULTS_PATH $rel
-    $hits = @(Find-Downloads $m)
+    $hits = @(Find-Download $m)
     if ($hits.Count -eq 0) { $missing += $m; continue }
     foreach ($h in $hits) { $h.Used = $true }
     Write-Host ("  -> {0}  =>  {1}\  ({2})" -f $m.title, $rel, (($hits | ForEach-Object { $_.File.Name }) -join ', ')) -ForegroundColor Cyan
@@ -184,7 +184,7 @@ foreach ($m in $models) {
                 $r = Expand-Zip $h.File.FullName $files
                 Write-Host ("     files\: {0} extracted{1}" -f $r[0], $(if ($r[1]) { ", $($r[1]) already there (kept)" } else { '' }))
             } else {
-                $to = Join-Path $files (Safe-Name (Base-Name $h.File.Name) 120)
+                $to = Join-Path $files (ConvertTo-SafeName (Get-BaseName $h.File.Name) 120)
                 if (-not (Test-Path -LiteralPath $to)) { Copy-Item -LiteralPath $h.File.FullName -Destination $to }
             }
         }
@@ -205,7 +205,7 @@ foreach ($m in $models) {
             $img = Join-Path $dir 'images'
             New-Item -ItemType Directory -Force -Path $img | Out-Null
             foreach ($u in @($m.pictures)) {
-                $name = Safe-Name ([Uri]::UnescapeDataString(($u -split '\?')[0].Split('/')[-1])) 120
+                $name = ConvertTo-SafeName ([Uri]::UnescapeDataString(($u -split '\?')[0].Split('/')[-1])) 120
                 $to = Join-Path $img $name
                 if (Test-Path -LiteralPath $to) { continue }
                 Start-Sleep -Seconds $IMAGE_DELAY_SECONDS

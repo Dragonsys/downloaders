@@ -164,7 +164,7 @@
       .filter(a => isUrl(a.href) && !/\.(png|jpe?g|webp|gif|mp4)(\?|$)/i.test(a.href))
       .map(a => {
         const id = (a.closest('[id^="download"]') || {}).id || '';
-        const name = id.replace(/^download/, '').replace(/-.*$/, '') || a.textContent.trim().replace(/\s+/g, ' ').replace(/download$/i, '').trim();
+        const name = id.replace(/^download/, '').split('-')[0] || a.textContent.trim().replace(/\s+/g, ' ').replace(/download$/i, '').trim();
         return { name, href: a.href };
       });
     const timer = setInterval(() => {
@@ -300,4 +300,10 @@
   ].filter(Boolean).join('\n');
   log('DONE\n' + summary); show('Finished - you can close this panel.', '#7ddc7d');
   return summary;
-})()
+})().catch(e => {
+  const msg = 'Stopped by an unexpected error: ' + ((e && e.message) || String(e));
+  console.error(msg, e);
+  const line = document.createElement('div');
+  line.textContent = msg; line.style.color = '#ff7b7b';
+  document.getElementById('__dl_status_panel')?.lastElementChild?.appendChild(line);
+});

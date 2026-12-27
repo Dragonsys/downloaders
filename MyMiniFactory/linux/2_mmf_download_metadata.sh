@@ -190,7 +190,7 @@ for id in "${ids[@]}"; do
     # Note: no hand-written Accept-Encoding header. --compressed requests only
     # the encodings this curl build can decode (many Windows builds lack br/zstd).
     # Saved to a temporary file first, so a failed request never replaces good metadata.
-    http_code=$(curl --silent --show-error --location --compressed \
+    http_code=$(curl --silent --show-error --location --proto =https --proto-redir =https --compressed \
         -H "User-Agent: $USER_AGENT" \
         -H "Accept: application/json" \
         -H "Accept-Language: en-US,en;q=0.5" \

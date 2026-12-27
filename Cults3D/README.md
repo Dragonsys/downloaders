@@ -52,6 +52,7 @@ On **cults3d.com** (logged in), paste `browser/1_cults_collect_and_download.js` 
 | `DELAY_MS` | `20000` | Pause between downloads |
 | `MAX_DOWNLOADS` | `0` (all) | Only this many models this run - use `1` for a first test |
 | `RECLICK` | `false` | `true` = also click models clicked on an earlier run |
+| `PAGE_DELAY_MS` | `1000` | Pause between page reads |
 
 A model is clicked only once (remembered in the browser); models already sorted by step 2 are skipped once you've pasted `cults_done.js` (see below).
 
@@ -73,6 +74,7 @@ It starts as a **dry run** and only lists which download goes where. If that loo
 | `$FOLDER_STRUCTURE` | `'CREATOR\MODEL'` | How the folders are arranged - the options are listed in the script: `'CREATOR\MODEL'` (`Byzantium3D\Rugged Desktop Organizer\`) or `'MODEL'` (`Rugged Desktop Organizer\`). Applies to models sorted after a change |
 | `$EXTRACT` | `$true` | Extract zips into `files\`; `$false` = keep the zip |
 | `$IMAGES` | `$true` | Fetch the pictures |
+| `$DESCRIPTION` | `$true` | Write `description.html` |
 | `$DELETE_DOWNLOADS` | `$true` | Remove a download from the Downloads folder once it's sorted |
 | `$DRY_RUN` | `$true` | `$false` = actually sort |
 

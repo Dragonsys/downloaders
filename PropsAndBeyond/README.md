@@ -59,12 +59,15 @@ bash 2_pb_download.sh
 | `WHAT` | `"packs"` | `"props"` = each prop's own zip instead of the whole-pack zip |
 | `EXTRACT` | `1` | `0` = keep the zips (in the pack/prop folder) |
 | `IMAGES` | `1` | `0` = no pictures from the shop pages |
-| `SKIP_DOWNLOADED` | `1` | `0` = download again what's recorded but no longer there |
+| `SKIP_DOWNLOADED` | `1` | `0` = download everything again, even what's recorded |
 | `MARK_ALL_DOWNLOADED` | `0` | `1` = download nothing, record everything in the list as downloaded |
+| `DOWNLOAD` | `1` | `0` = only check what's missing |
 | `DELAY_SECONDS` | `5` | Pause between zips |
 | `MAX_DOWNLOADS` | `0` (no limit) | Stop after this many zips |
+| `EXPIRY_MARGIN` | `300` | Treat links that expire within this many seconds as expired (big zips take a while) |
+| `REFUSAL_LIMIT` | `3` | Stop after this many refused links in a row |
 
-Everything finished is recorded in **`.pb_downloaded.tsv`** in your Props & Beyond folder (keep it): nothing recorded is downloaded again, also after you've moved or deleted the files. A zip is deleted once it's extracted. Nothing is overwritten: if a file is already there with other contents, the extraction stops, the zip is kept in `.pb_downloads/` and the clashing files are put in `<pack>/.pb_conflicts_<date>/`.
+Everything finished is recorded in **`.pb_downloaded.tsv`** in your Props & Beyond folder (keep it): nothing recorded is downloaded again, also after you've moved or deleted the files. A zip is deleted once it's extracted. Nothing is overwritten: if a file is already there with other contents, the extraction stops, the zip is kept in `.pb_downloads/` and the clashing files are put in `<pack>/.pb_conflicts_<date>/`. Anything that failed is listed in `pb_failed.txt` in the folder you run the script from.
 
 **Packs you already have** (e.g. sorted by hand, or from MyMiniFactory's Prop Drop): if a pack's folder is already there but not recorded, it's **left alone** and listed in `pb_skipped.txt` - nothing is mixed into it. To have the script download it in its own layout, move or rename that folder; to just mark it as done, use `MARK_ALL_DOWNLOADED=1` once.
 

@@ -57,7 +57,7 @@ It works in two halves:
    |---|---|---|
    | `LOOT_DIR` | empty (the script's folder) | Where the bundles are stored; put a full path here to use another folder |
    | `FOLDER_STRUCTURE` | `"BUNDLE_FOLDER"` | How the bundle folders are named - the options are listed in the script: `"BUNDLE_FOLDER"` → `FaewoodHaven/All_FaewoodHaven_Bust.zip` (name from the download link); `"BUNDLE_TITLE"` → `Faewood Haven/...` (title on the site). Set the same in `99_loot_fix_folders.sh`, which moves existing bundles over |
-   | `MATERIALS` | empty (all) | e.g. `"resin"` to skip FDM versions |
+   | `MATERIALS` | empty (all) | e.g. `"resin"` to skip FDM versions (and FDM images) |
    | `SCALES` | empty (all) | e.g. `"32mm bust"` to skip 75mm (scales on the site: `32mm`, `75mm`, `bust`, `other`) |
    | `INDIVIDUAL` | `1` | Individual figure files where there's no All Bundle archive; `0` = All Bundle archives only |
    | `VARIANTS` | empty (all) | Individual files: only these kinds, e.g. `"hollow"` (`all`, `hollow`, `solid`, `slicer`, `unsupported`) |
@@ -75,7 +75,7 @@ It works in two halves:
 
 Do this once (Chrome remembers it):
 
-1. Open the Console (F12), type `allow pasting`, press Enter.
+1. The first time you paste a script into the Console (F12), Chrome may refuse and show a warning. Only then, type `allow pasting`, press Enter, and paste the script again. Don't type it beforehand: without the warning on screen, Chrome reports `Uncaught SyntaxError: Unexpected identifier 'pasting'`.
 2. Hide the Console "noise" - red errors and warnings from the site's own scripts and from the bundle pages the collector opens in the background: click the **gear icon** (⚙) at the top right of the Console panel, tick **Hide network** and **Selected context only**, and click the gear again. The dropdown at the top left of the Console must show **top**. Details: [Hide the Console "noise"](../README.md#hide-the-console-noise).
 
 ---
@@ -93,7 +93,7 @@ Do this once (Chrome remembers it):
    - Otherwise leave the settings alone. The collector automatically re-reads every bundle whose saved links have expired (or expire within 10 minutes) and skips bundles whose links are still fresh, so each round gets fresh links by itself. (`RESCAN = true` forces it to re-read everything.)
 6. Copy the whole file, paste it into the Console, press **Enter**.
 7. Wait for the line starting with **DONE**. Progress lines look like:
-   `[12/86] Faewood Haven: All Bundle 32mm resin, 75mm resin, bust resin + 1 individual file(s) (not in the All Bundle: 32mm fdm) + Magazine, Statblocks`
+   `[12/86] Faewood Haven: All Bundle 32mm resin, 75mm resin, bust resin + 1 individual file(s) (not in the All Bundle: 32mm fdm) + Magazine, Statblocks + images of 24 figure(s)`
 
    Bundles that appear on the page but aren't in your account (for example a new release shown at the top) are listed as `not in your account - skipped`.
 
@@ -223,6 +223,7 @@ It starts as a **dry run**: it only reads the zips' tables of contents (quick, e
 | `MOVE_IMAGES` | `1` | `0` = leave the downloader's `Images/` folder alone (otherwise its pictures move to their model's `images/`) |
 | `KEEP_READMES` | `0` | `1` = keep Loot's "... - Read me.txt" notes |
 | `DELETE_AFTER_EXTRACT` | `0` | `1` = delete each zip once it's extracted completely. Safe: the downloader remembers what it downloaded (see above) |
+| `SHOW_FOLDERS` | `5` | Dry run only: how many model folders are shown per zip (`loot_extract_plan.tsv` has all of them) |
 | `DRY_RUN` | `1` | `0` = actually extract, sort and delete |
 
 ### Already extracted with an earlier version?
@@ -282,8 +283,9 @@ Files you've already extracted and deleted are only updated in `.loot_downloaded
 | Collector: `Found 0 bundle link(s)` | You're not on a My Loots list page, or it hasn't loaded - scroll to the bottom and rerun |
 | Collector: `Nothing to do` | Every bundle on this page already has fresh links - export and download |
 | Collector: `redirected to the login page` | Log in again and rerun |
-| Collector: `does not allow its pages to be opened in a frame` | The site changed how it works - the collector needs updating |
-| Collector: `no bundle data after 45s` | The page loaded slowly; it's retried on the next run. If it happens for every bundle, the site changed |
+| Collector: `no longer allows its pages to be opened in a frame` | The site changed how it works - the collector needs updating |
+| Collector: `no bundle data after 45s` | The page loaded slowly; it's retried on the next run. If it happens for every bundle (the collector stops after 3 in a row), the site changed |
+| Collector: `the browser storage is full` | Export what you have (Step 2) and download it first, then collect the rest in the next round |
 | Collector: `not in your account - skipped` | The bundle is shown on the page but you don't own it, so there's nothing to download. It's checked again after 24 hours (`RECHECK_HOURS`), in case you buy it |
 | Collector: `no downloads on the page` | The bundle page has no download links at all (yet). Checked again after 24 hours (`RECHECK_HOURS`; `0` = every run) |
 | Downloader: `- not on the site (HTTP 404)` | The site doesn't have that file. For images that's normal: the site only guesses image addresses, and many figures have no painted or no FDM image. For magazines/statblocks the link on the bundle page is broken (the button in the browser fails too). It's remembered in `.loot_unavailable.tsv`, counted as done, and looked for again after `UNAVAILABLE_RECHECK_DAYS` (30); nothing to do. Delete a line from that file to try it again sooner |

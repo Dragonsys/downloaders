@@ -169,7 +169,7 @@ fetch_file() {
     local url="$1" dest="$2" tmp="${2}.part" result rc code ctype attempt=0 wait
     mkdir -p "$(dirname "$dest")" || { LAST_ERROR="cannot create folder"; return 1; }
     while :; do
-        result=$(curl --silent --show-error --location --connect-timeout 30 \
+        result=$(curl --silent --show-error --location --proto =https --proto-redir =https --connect-timeout 30 \
             --speed-limit 1024 --speed-time "$STALL_SECONDS" -H "User-Agent: $USER_AGENT" \
             -o "$tmp" -w '%{http_code} %{content_type}' "$url" 2>/dev/null); rc=$?
         code="${result%% *}"; ctype="${result#* }"
@@ -261,7 +261,7 @@ if [[ " $SOURCES " == *" collections "* ]]; then
     # your own collections first, the Default Collection last
     mapfile -t cols < <(jq -r ".hits | sort_by(.isDefault == true) | .[] | [(.id|tostring), (.title // \"\"), (.designCnt|tostring)] | $JQ_JOIN" "$BODY")
     for cl in "${cols[@]}"; do
-        IFS=$'\x1f' read -r cid ctitle ccount <<< "$cl"
+        IFS=$'\x1f' read -r cid ctitle _ <<< "$cl"
         if [[ -n "$COLLECTIONS" && "|${COLLECTIONS,,}|" != *"|${ctitle,,}|"* ]]; then continue; fi
         sleep "$API_DELAY_SECONDS"
         api_get "/design-service/favorites/$cid"; rc=$?; stop_for $rc
@@ -292,7 +292,7 @@ echo -e "${BLUE}${#order[@]} models${NC}"
 echo ""
 
 : > "$FAILED_OUT"; : > "$MISSING_OUT"
-models=0; worked=0; files_ok=0; profiles_ok=0; pics_ok=0; failed=0; refused=0; stopped=""
+worked=0; files_ok=0; profiles_ok=0; pics_ok=0; failed=0; refused=0; stopped=""
 fail() { ((failed++)); printf "    ${RED}✗ %s: %s${NC}\n" "$1" "$LAST_ERROR"; printf '%s\t%s\t%s\n' "$2" "$1" "$LAST_ERROR" >> "$FAILED_OUT"; }
 
 # link_request PATH - ask MakerWorld for a download link: sets LINK_URL and LINK_NAME.

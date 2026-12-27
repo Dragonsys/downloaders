@@ -148,7 +148,7 @@ fetch_file() {
     mkdir -p "$(dirname "$dest")" || { LAST_ERROR="cannot create folder"; return 1; }
     while :; do
         hdr=$(mktemp); errf=$(mktemp)
-        result=$(curl --silent --show-error --location --connect-timeout 30 \
+        result=$(curl --silent --show-error --location --proto =https --proto-redir =https --connect-timeout 30 \
             --speed-limit 1024 --speed-time "$STALL_SECONDS" \
             -H "User-Agent: $USER_AGENT" \
             -D "$hdr" -o "$tmp" -w '%{http_code} %{content_type}' "$url" 2>"$errf")
@@ -259,7 +259,8 @@ extract_sort() {
         sort_prop "$tmp/.pb_top" "$PB_DIR/$PACK_DIR"
     fi
     if (( MERGE_CONFLICTS )); then
-        local keep="$PB_DIR/$PACK_DIR/.pb_conflicts_$(date +%Y%m%d%H%M%S)"
+        local keep
+        keep="$PB_DIR/$PACK_DIR/.pb_conflicts_$(date +%Y%m%d%H%M%S)"
         mkdir -p "$keep" && merge_into "$tmp" "$keep"
         LAST_ERROR="$MERGE_CONFLICTS file(s) were already there with other contents - kept in ${keep#"$PB_DIR"/}"
         rm -rf "$tmp"; return 1
@@ -328,7 +329,7 @@ declare -A ready=()   # "p:<pack>" / "s:<prop>" -> 1 when its files are in place
 
 mark_ready() { if [[ "$role" == "single" ]]; then ready["s:$prop"]=1; else ready["p:$pack"]=1; fi; }
 for k in "${zips[@]}"; do
-    IFS=$'\x1f' read -r kind role pack mm yyyy product prop name key url product_url <<< "${row[$k]}"
+    IFS=$'\x1f' read -r kind role pack mm yyyy product prop name key url _ <<< "${row[$k]}"
     pack_dirs "$pack" "$mm" "$yyyy"
     if [[ "$role" == "single" ]]; then PACK_DIR="$(safe_name "$SINGLES_FOLDER")"; [[ "$FOLDER_STRUCTURE" == "PROP" ]] && PROP_BASE="" || PROP_BASE="$PACK_DIR"; fi
     label="${product}${prop:+ - $prop}"
@@ -388,7 +389,7 @@ rmdir "$PB_DIR/.pb_downloads" 2>/dev/null
 if (( IMAGES )) && [[ $MARK_ALL_DOWNLOADED -eq 0 ]]; then
     firstpic=1
     for k in "${pics[@]}"; do
-        IFS=$'\x1f' read -r kind role pack mm yyyy product prop name key url product_url <<< "${row[$k]}"
+        IFS=$'\x1f' read -r kind role pack mm yyyy product prop name key url _ <<< "${row[$k]}"
         [[ -n "${ledger[$key|$pack]}" ]] && continue
         if [[ "$role" == "single" ]]; then [[ -n "${ready["s:$prop"]}" ]] || continue
         else [[ -n "${ready["p:$pack"]}" ]] || continue; fi

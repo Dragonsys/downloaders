@@ -13,7 +13,7 @@ MakerWorld/
 │           └── description.html      description, licence, creator, link
 ├── Default Collection/ ...
 ├── Downloads/                        models only in your download history
-└── Likes/                            models you liked that are in no collection
+└── Likes/                            models you liked that are in no collection or download history
 ```
 
 A model that is in several collections is stored **once**: in the first of your own collections (in the order MakerWorld lists them), then the "Default Collection", then Downloads, then Likes. Its folder stays where it is on later runs, even if you move the model to another collection.
@@ -63,10 +63,12 @@ For a first test, set `MAX_MODELS = 2` at the top of the script. Settings:
 | `EXTRACT` | `true` | Extract the model zip into `files/`; `false` = keep the zip |
 | `FOLDER_STRUCTURE` | `'COLLECTION/CREATOR/MODEL'` | How the folders are arranged - the options are listed in the script: `'COLLECTION/CREATOR/MODEL'`, `'COLLECTION/MODEL'`, `'CREATOR/MODEL'`, `'MODEL'`. A model's folder is recorded when it's first downloaded, so a change only applies to models downloaded after it |
 | `DELAY_MS` | `15000` | Pause before each download link request (shorter = MakerWorld's "not a robot" check comes sooner) |
+| `API_DELAY_MS` | `1000` | Pause before the other requests (lists, model details) |
+| `REFUSAL_LIMIT` | `3` | Stop after this many refused download links in a row |
 | `MAX_MODELS` | `0` (all) | Stop after this many models |
 | `RECHECK` | `false` | `true` = read every model again, e.g. to get print profiles added since |
 
-Nothing is overwritten: a file that's already there is kept. A zip the script can't extract itself (very large "zip64" archives) is kept as a zip in `files/`.
+Nothing is overwritten: a file that's already there is kept. A zip the script can't extract itself (very large "zip64" archives) is kept as a zip in `files/`, and so is one where some of the files couldn't be saved.
 
 ## Deleting the files after importing
 

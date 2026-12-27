@@ -89,4 +89,6 @@
   const what = `file lists of ${Object.keys(out).length} model(s)`;
   return (copied ? `Copied ${what}` : `Got ${what}, but couldn't copy them automatically - type  copy(privateModels)  in the Console and press Enter`) +
     ' - save them as private_models.json next to model_ids.txt.' + notes;
-})().then(msg => { console.log(msg); return msg; })
+})().then(msg => { console.log(msg); return msg; }).catch(e => {
+  console.error('Stopped by an unexpected error: ' + ((e && e.message) || String(e)), e);
+});

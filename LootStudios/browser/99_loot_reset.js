@@ -8,4 +8,4 @@ localStorage.removeItem('lootBundleNames');
 localStorage.removeItem('lootNoAllChecked');
 localStorage.removeItem('lootDonePages');
 localStorage.removeItem('lootImages');
-'Collector data cleared.'
+console.log('Collector data cleared.');

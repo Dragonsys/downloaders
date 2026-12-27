@@ -159,7 +159,7 @@ norm() { local s="${1,,}"; printf "%s" "${s//[^a-z0-9]/}"; }
 
 # target_for ARCHIVE - sets TARGET (absolute folder) and IS_COMPLETE (1/0)
 target_for() {
-    local a="$1" cat="${1%/*}" name base type item size
+    local a="$1" cat="${1%/*}" name base type item
     name="${a##*/}"; base="${name%.*}"
     [[ "$base" =~ ^(.*)_[0-9]{4,}$ ]] && base="${BASH_REMATCH[1]}"   # "name_<download id>" from the downloader
     [[ "${base,,}" == *.stl ]] && base="${base%.*}"                   # "STL_Krya_Unsupported.stl.zip"

@@ -65,10 +65,12 @@
     body.appendChild(line); while (body.childElementCount > 400) body.firstChild.remove();
     panel.scrollTop = panel.scrollHeight;
   };
-  const log  = msg => { console.log(msg); show(msg); };
-  const ok   = msg => { console.log(msg); show(msg, '#7ad37a'); };
-  const warn = msg => { console.warn(msg); show(msg, '#f5c542'); };
-  const bad  = msg => { console.warn(msg); show(msg, '#ff7b7b'); };
+  // Page data (model titles, error texts) ends up in the Console: drop line breaks and other control characters so it cannot forge extra log lines.
+  const clean = msg => String(msg).replace(/[\r\n]+/g, ' ').replace(/\p{Cc}+/gu, ' ');
+  const log  = msg => { console.log(clean(msg)); show(msg); };
+  const ok   = msg => { console.log(clean(msg)); show(msg, '#7ad37a'); };
+  const warn = msg => { console.warn(clean(msg)); show(msg, '#f5c542'); };
+  const bad  = msg => { console.warn(clean(msg)); show(msg, '#ff7b7b'); };
   let stopRequested = false;
   stopBtn.onclick = () => { stopRequested = true; warn('Stopping after the current file ...'); };
 
@@ -93,17 +95,20 @@
   log(`Saving into: ${root.name}`);
 
   // ---- files and folders in the chosen folder ----
+  // whitespace and dots removed from both ends / from the end only (loops from the ends, so no backtracking)
+  const trimDots = s => { let a = 0, e = s.length; while (a < e && /[\s.]/.test(s[a])) a++; while (e > a && /[\s.]/.test(s[e - 1])) e--; return s.slice(a, e); };
+  const trimDotsEnd = s => { let e = s.length; while (e > 0 && /[\s.]/.test(s[e - 1])) e--; return s.slice(0, e); };
   // Titles can contain invisible characters (e.g. U+200D zero-width joiner at the start of
   // "Voronoi Phoenix - Rise from the ashes!"), which the browser refuses in file names.
   const safeName = (s, max = 100) => {
-    s = String(s || '').normalize('NFC')
+    s = trimDots(String(s || '').normalize('NFC')
       .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\u{FE0E}\u{FE0F}]/gu, '')   // control, zero-width, bidi marks
-      .replace(/[<>:"/\\|?*]/g, '_').replace(/\s+/g, ' ').replace(/^[\s.]+|[\s.]+$/g, '');
-    if (s.length > max) s = s.slice(0, max).replace(/[\s.]+$/, '');
+      .replace(/[<>:"/\\|?*]/g, '_').replace(/\s+/g, ' '));
+    if (s.length > max) s = trimDotsEnd(s.slice(0, max));
     return s;
   };
   // if the browser still refuses a name ("Name is not allowed"), use a plainer one
-  const plainName = n => n.replace(/[^\p{L}\p{N} _.,()'&+#@!\[\]-]/gu, '_').replace(/^[\s.]+|[\s.]+$/g, '') || '_';
+  const plainName = n => trimDots(n.replace(/[^\p{L}\p{N} _.,()'&+#@!\[\]-]/gu, '_')) || '_';
   const getDir = async (d, part, create) => {
     try { return await d.getDirectoryHandle(part, { create }); }
     catch (e) { if (e.name !== 'TypeError' || plainName(part) === part) throw e; return d.getDirectoryHandle(plainName(part), { create }); }
@@ -179,7 +184,7 @@
       if (r.status === 401 || /log ?in/i.test(msg)) throw new Stop('MakerWorld says you are not logged in - log in and run again.');
       if (r.status === 418 || /not a robot/i.test(msg)) throw new RobotCheck(msg || 'MakerWorld wants to confirm that you are not a robot');
       if ((r.status === 429 || r.status >= 500) && attempt < 4) {
-        const wait = (parseInt(r.headers.get('Retry-After'), 10) || 30 * 2 ** attempt) * 1000;
+        const wait = (Number.parseInt(r.headers.get('Retry-After'), 10) || 30 * 2 ** attempt) * 1000;
         warn(`  HTTP ${r.status} - waiting ${Math.round(wait / 1000)}s`); await sleep(wait); continue;
       }
       const e = new Error(`HTTP ${r.status}${msg ? ': ' + msg : ''}`); e.status = r.status; throw e;
@@ -222,6 +227,13 @@
   };
 
   // ---- a small zip reader (stored and deflated entries; the browser does the inflating) ----
+  // Zip entries without the UTF-8 flag (bit 11) store names in IBM code page 437; TextDecoder has no such label.
+  const CP437_HIGH = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00a0';
+  const decodeCp437 = (bytes) => {
+    let s = '';
+    for (const b of bytes) s += b < 0x80 ? String.fromCharCode(b) : CP437_HIGH[b - 0x80];
+    return s;
+  };
   const unzip = async (blob) => {
     const buf = new Uint8Array(await blob.arrayBuffer());
     const dv = new DataView(buf.buffer);
@@ -238,7 +250,8 @@
       const csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true);
       const elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
       if (csize === 0xffffffff || off === 0xffffffff) throw new Error('zip64 archive');
-      const name = new TextDecoder(flags & 0x800 ? 'utf-8' : 'utf-8').decode(buf.subarray(p + 46, p + 46 + nlen));
+      const nameBytes = buf.subarray(p + 46, p + 46 + nlen);
+      const name = flags & 0x800 ? new TextDecoder('utf-8').decode(nameBytes) : decodeCp437(nameBytes);
       p += 46 + nlen + elen + clen;
       if (name.endsWith('/')) continue;
       const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
@@ -393,4 +406,10 @@
   (failed ? warn : ok)(summary);
   if (failures.length) { console.warn('Failures:\n' + failures.join('\n')); log('Failures are listed in the Console; they are tried again on the next run.'); }
   return summary;
-})();
+})().catch(e => {
+  const msg = 'Stopped by an unexpected error: ' + ((e && e.message) || String(e));
+  console.error(msg, e);
+  const line = document.createElement('div');
+  line.textContent = msg; line.style.color = '#ff7b7b';
+  document.getElementById('__dl_status_panel')?.lastElementChild?.appendChild(line);
+});
