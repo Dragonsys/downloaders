@@ -17,15 +17,15 @@ Each site has its own folder with a step-by-step guide:
 | Folder | Runs on | How |
 |---|---|---|
 | `*/browser/*.js` | Your browser (Chrome/Edge), logged in to the site | Paste into the Console (F12) |
-| `*/linux/*.sh` | Linux, or Git Bash on Windows (bash, curl; plus jq for MyMiniFactory, unzip for testing archives). MyMiniFactory's step 2 must run on the PC whose browser your cookie came from (usually Windows, in Git Bash); run its step 3 there too | `bash scriptname.sh` |
+| `*/linux/*.sh` | Linux, or Git Bash on Windows (bash, curl; plus jq for MyMiniFactory and MakerWorld's optional Linux script, unzip for testing archives). MyMiniFactory's step 2 must run on the PC whose browser your cookie came from (usually Windows, in Git Bash); run its step 3 there too | `bash scriptname.sh` |
 | `MyMiniFactory/windows/*.ps1`, `Cults3D/windows/*.ps1` | Windows PowerShell (PowerShell 7 recommended) | `pwsh -ExecutionPolicy Bypass -File .\scriptname.ps1` |
 
 ## Script names
 
-Every script starts with its **step number** and a site prefix (`mmf_`, `loot_`, `hi_`, `patreon_`, `mw_`, `cults_`), so the files sort in the order you use them:
+Every script starts with its **step number** and a site prefix (`mmf_`, `loot_`, `hi_`, `patreon_`, `mw_`, `cults_`, `pb_`), so the files sort in the order you use them:
 
 - `1_`, `2_`, `3_` ... are the steps, in order. A missing number (e.g. MyMiniFactory step 4) is a manual step, explained in that site's guide.
-- `99_` marks **optional** scripts (extracting, renaming, resetting).
+- `99_` marks **optional** scripts (extracting, renaming, fixing folders, resetting).
 
 ## Where the files go: the script's own folder
 
@@ -54,7 +54,7 @@ Other optional settings are at the top of each script too (folder layout, filter
 
 ## One-time browser setup
 
-The first time you paste code into Chrome's Console, it refuses and shows a warning. Type `allow pasting` and press Enter, then paste again. Only paste code you've read and trust.
+The first time you paste code into Chrome's Console, it may refuse and show a warning about pasting. Only then type `allow pasting`, press Enter and paste again. Chrome accepts that phrase only while the warning is on screen; typed at any other time it gives an `Uncaught SyntaxError`. Only paste code you've read and trust.
 
 ### Hide the Console "noise"
 
@@ -71,7 +71,7 @@ The collectors also show their progress in a small panel at the bottom right of 
 
 ## Keep your cookie private
 
-The MyMiniFactory and Heroes Infinite scripts use your login cookie for that site, stored in `cookie.txt` in that site's folder, next to the scripts. Anyone who has it can use your account.
+The MyMiniFactory and Heroes Infinite scripts (and MakerWorld's optional Linux script) use your login cookie for that site, stored in `cookie.txt` in that site's folder, next to the scripts. Anyone who has it can use your account.
 
 - Never put it in a script, a commit, a chat, or a forum post. Keep it only in `cookie.txt` (the included `.gitignore` excludes it).
 - `chmod 600 cookie.txt` so only your user can read it.
@@ -93,9 +93,9 @@ sed -i 's/\r$//' *.sh
 
 ## Continuous integration
 
-Every push to `main` and `dev`, and every pull request, runs [`.github/workflows/check.yml`](.github/workflows/check.yml) on GitHub Actions:
+[`.github/workflows/check.yml`](.github/workflows/check.yml) runs on GitHub Actions for every push to `main` and `dev`, for every pull request, and when started by hand:
 
 - **Syntax:** `bash -n` for the shell scripts, `node --check` for the browser scripts, the PowerShell parser for the `.ps1` files, and a check that the `.ps1` files stay ASCII-only (Windows PowerShell 5.1 misreads UTF-8 without a BOM).
-- **Static analysis:** ShellCheck and PSScriptAnalyzer. Errors fail the run; warnings are listed in the log.
+- **Static analysis:** ShellCheck and PSScriptAnalyzer. Errors fail the run; warnings are only listed in the log. PSScriptAnalyzer skips its `PSAvoidUsingWriteHost` rule, because the Windows scripts print coloured progress with `Write-Host` on purpose.
 - **SonarQube Cloud:** the scan uses the `SONAR_TOKEN` repository secret (project `Dragonsys_downloaders`, settings in [`sonar-project.properties`](sonar-project.properties)). Without the secret the step is skipped with a notice. Automatic Analysis is off in SonarQube Cloud, so the scan only runs here.
 - **Branches and versions:** work happens on `dev` (one branch and pull request per change); only releases go to `main`. The version is in [`VERSION`](VERSION), changes in [`CHANGELOG.md`](CHANGELOG.md).
