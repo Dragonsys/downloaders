@@ -61,7 +61,7 @@ Run them on **the PC whose browser you copy the cookie from** - usually your Win
 1. Copy the `.ps1` files from the `windows` folder into the **same MyMiniFactory folder** as the bash scripts (e.g. `Z:\3DPrints\MyMiniFactory`). They then find `downloads\` and `models\` by themselves.
 2. Install **PowerShell 7** (recommended; `winget install Microsoft.PowerShell`) and optionally **7-Zip** (needed for `.rar`/`.7z`, faster for everything).
 3. The folder settings at the top of each `.ps1` file are empty by default, which means:
-   - `$DOWN_PATH` - where the download manager saves files: `%USERPROFILE%\Downloads\www.myminifactory.com\download`
+   - `$DOWN_PATH` - where the download manager saves files: `%USERPROFILE%\Downloads\www.myminifactory.com\download` (in `99_mmf_move_images.ps1`, the folder with the `.JPG` pictures instead: `%USERPROFILE%\Downloads\assets.myminifactory.com`)
    - `$JSON_PATH` - the `downloads` folder next to the script
    - `$MODELS_PATH` / `$FOLDERS_PATH` / `$BASE_PATH` - the `models` folder next to the script
 
@@ -78,7 +78,7 @@ Run them on **the PC whose browser you copy the cookie from** - usually your Win
 
 Do this once (Chrome remembers it):
 
-1. Open the Console (F12), type `allow pasting`, press Enter.
+1. Open the Console (F12) and paste the script. The first time, Chrome may refuse and show a warning about pasting. Only then type `allow pasting`, press Enter and paste again. Chrome accepts that phrase only while the warning is on screen; typed at any other time it just gives `Uncaught SyntaxError: Unexpected identifier 'pasting'`.
 2. Hide the Console "noise" - red errors and warnings from the site's own scripts that have nothing to do with ours: click the **gear icon** (⚙) at the top right of the Console panel, tick **Hide network** and **Selected context only**, and click the gear again. The dropdown at the top left of the Console must show **top**. Details: [Hide the Console "noise"](../README.md#hide-the-console-noise).
 
 ---

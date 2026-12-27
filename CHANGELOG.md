@@ -2,7 +2,7 @@
 
 All notable changes to this project are listed here. The format follows Keep a Changelog, and versions follow Semantic Versioning; the current version is in `VERSION`.
 
-## [Unreleased] - 2.1.0
+## 2.1.0 - 2026-12-27
 
 ### Added
 
@@ -24,6 +24,7 @@ All notable changes to this project are listed here. The format follows Keep a C
 - Browser scripts: 10 regular expressions rewritten so long page text can't make them backtrack for a long time (#2).
 - Console reset snippets (Heroes Infinite, Loot Studios, Patreon): after clearing, they now print "Collector data cleared." with `console.log` instead of ending on a bare text value (#5).
 - MakerWorld browser downloader: text from the site (such as model titles) can no longer inject line breaks or control characters into the Console log (#7).
+- Heroes Infinite, Loot Studios and MyMiniFactory READMEs: they now say to type `allow pasting` only when Chrome's paste warning asks for it. Typed at any other time, the Console reads it as code and answers with a SyntaxError (#22).
 
 ## 2.0.0
 

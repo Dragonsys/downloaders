@@ -96,8 +96,11 @@ It reads every `patreon_list*.tsv`, downloads each file into `<creator>/<date> -
 | `SKIP_DOWNLOADED` | `1` | Skip files recorded as downloaded, even if you've deleted them since |
 | `MARK_ALL_DOWNLOADED` | `0` | `1` = download nothing, record everything in the lists as downloaded (for files you already have) |
 | `DOWNLOAD` | `1` | `0` = only check what's missing |
+| `EXPIRY_MARGIN` | `600` | Treat links that expire within this many seconds as expired |
+| `REFUSAL_LIMIT` | `3` | Stop after this many refused links in a row |
+| `VERIFY` | `1` | `0` = don't test the downloaded archives |
 
-Reports (next to the script): `patreon_missing.tsv` (files still missing), `patreon_failed.txt` (failures with the reason), `patreon_links.txt` (links in the post text and older attachments, per post, to fetch yourself).
+Reports (written to the folder you run the script from): `patreon_missing.tsv` (files still missing), `patreon_failed.txt` (failures with the reason), `patreon_links.txt` (links in the post text and older attachments, per post, to fetch yourself).
 
 ## Deleting the files after extracting
 
